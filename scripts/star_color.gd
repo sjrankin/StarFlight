@@ -1,22 +1,26 @@
 class_name StarColor
 extends RefCounted
-## Converts a star's B-V colour index into the display colour used for its point.
+## Converts a star's B-V color index into the display color used for its point.
 ##
 ## B-V runs from about -0.4 (hot, blue-white) to +2.0 (cool, deep orange-red).
 ## The index is turned into a blackbody temperature (Ballesteros' formula) and then
 ## into RGB, which gives the familiar blue / white / yellow / orange / red progression.
 
-const DEFAULT_COLOR_INDEX := 0.65  # Sun-like, used when the catalogue has no value.
+const DEFAULT_COLOR_INDEX := 0.65  # Sun-like, used when the catalog has no value.
 
 
-## Returns the sRGB colour for a B-V colour index.
+## Returns the sRGB color for a B-V color index.
 static func from_color_index(color_index: float) -> Color:
+	return from_temperature(temperature_from_color_index(color_index))
+
+
+## Returns the blackbody temperature in kelvin for a B-V color index (Ballesteros' formula).
+static func temperature_from_color_index(color_index: float) -> float:
 	var bv := clampf(color_index, -0.4, 2.0)
-	var kelvin := 4600.0 * (1.0 / (0.92 * bv + 1.7) + 1.0 / (0.92 * bv + 0.62))
-	return from_temperature(kelvin)
+	return 4600.0 * (1.0 / (0.92 * bv + 1.7) + 1.0 / (0.92 * bv + 0.62))
 
 
-## Returns the approximate sRGB colour of a blackbody at the given temperature.
+## Returns the approximate sRGB color of a blackbody at the given temperature.
 static func from_temperature(kelvin: float) -> Color:
 	var t := clampf(kelvin, 1000.0, 40000.0) / 100.0
 	var red: float

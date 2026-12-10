@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Trims the full HYG catalogue down to the columns StarFlight uses.
+"""Trims the full HYG catalog down to the columns StarFlight uses.
 
 Usage: tools/trim_data.py [source.csv] [output.dat]
 
-Keeps dist, absmag, ci, x, y, z; drops stars with no known distance; rounds values.
+Keeps dist, absmag, ci, x, y, z, hip, proper (the star's common name); drops stars with no known distance; rounds values.
 The result (data/stars.dat) is small enough to commit.
 """
 import csv
@@ -17,7 +17,7 @@ with open(SOURCE, newline="", encoding="utf-8") as source, \
         open(OUTPUT, "w", newline="", encoding="utf-8") as output:
     reader = csv.DictReader(source)
     writer = csv.writer(output, lineterminator="\n")
-    writer.writerow(["dist", "absmag", "ci", "x", "y", "z"])
+    writer.writerow(["dist", "absmag", "ci", "x", "y", "z", "hip", "proper"])
     kept = 0
     for row in reader:
         if float(row["dist"]) >= UNKNOWN_DISTANCE:
@@ -30,6 +30,8 @@ with open(SOURCE, newline="", encoding="utf-8") as source, \
             f"{float(row['x']):.4f}",
             f"{float(row['y']):.4f}",
             f"{float(row['z']):.4f}",
+            row["hip"],
+            row["proper"],
         ])
         kept += 1
 

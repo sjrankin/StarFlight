@@ -1,45 +1,59 @@
 class_name Hud
 extends CanvasLayer
-## On-screen status line, fading help text and a bottom tool bar.
+## An on-screen status line and a bottom tool bar.
 
-const HELP := """Drag: rotate    Ctrl/Cmd/Shift+drag: drag the stars    Right-drag or Q/E: roll
-Wheel / pinch / +-: zoom    Arrow keys: rotate    Home or H: return to Sol"""
-
-const HELP_VISIBLE_SECONDS := 15.0
-const HELP_FADE_SECONDS := 1.5
+## Emitted when the Fly/Stop button is pressed. `mode` is a FlightController.Mode.
+signal fly_toggled(enabled: bool, mode: int)
+## Emitted when the Look Back button is toggled (Realistic flight only).
+signal look_back_toggled(enabled: bool)
+## Emitted when the Names or Constellations toggle changes.
+signal names_toggled(visible: bool)
+signal constellations_toggled(visible: bool)
+## Emitted when the Sol toggle (Sol's geodesic sphere) changes.
+signal sol_shape_toggled(visible: bool)
+## Emitted while the brightness slider moves; 1 is normal.
+signal brightness_changed(value: float)
 
 var _status_label := Label.new()
-var _help_label := Label.new()
-var _help_button := Button.new()
-var _fade_tween: Tween
+var _fly_button := Button.new()
+var _mode_picker := OptionButton.new()
+var _look_back_button := Button.new()
+var _names_button := Button.new()
+var _constellations_button := Button.new()
+var _sol_button := Button.new()
+var _brightness_slider := HSlider.new()
 
 
 func _ready() -> void:
 	_build_text()
 	_build_tool_bar()
-	_help_label.text = HELP
-	_help_button.set_pressed_no_signal(true)
-	_fade_help_after_delay()
 
 
-## Shows `status` on the top line, which stays on screen.
+## Shows saved choices on the controls without emitting their change signals.
+func apply_settings(names_on: bool, constellations_on: bool, sol_shape_on: bool, brightness: float) -> void:
+	_names_button.set_pressed_no_signal(names_on)
+	_constellations_button.set_pressed_no_signal(constellations_on)
+	_sol_button.set_pressed_no_signal(sol_shape_on)
+	_brightness_slider.set_value_no_signal(brightness)
+
+
+## Sets the status line.
 func show_status(status: String) -> void:
 	_status_label.text = status
 
 
 func _build_text() -> void:
-	var column := VBoxContainer.new()
-	column.position = Vector2(12.0, 8.0)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for label in [_status_label, _help_label]:
-		label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.7))
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(label)
-	add_child(column)
+	_status_label.position = Vector2(12.0, 8.0)
+	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.7))
+	add_child(_status_label)
 
 
 func _build_tool_bar() -> void:
 	var bar := PanelContainer.new()
+	var bar_background := StyleBoxFlat.new()
+	bar_background.bg_color = Color(0.5, 0.5, 0.5)  # Medium gray.
+	bar.add_theme_stylebox_override("panel", bar_background)
 	# Pin to the bottom edge and grow upward so the bar is as tall as its contents.
 	bar.anchor_left = 0.0
 	bar.anchor_right = 1.0
@@ -52,30 +66,67 @@ func _build_tool_bar() -> void:
 	var row := HBoxContainer.new()
 	bar.add_child(row)
 
-	_help_button.text = "Help"
-	_help_button.toggle_mode = true
-	_help_button.focus_mode = Control.FOCUS_NONE  # Keep arrow keys and Q/E for the camera.
-	_help_button.toggled.connect(_on_help_toggled)
-	row.add_child(_help_button)
+	_fly_button.text = "Fly"
+	_fly_button.toggle_mode = true
+	_fly_button.focus_mode = Control.FOCUS_NONE
+	_fly_button.toggled.connect(_on_fly_toggled)
+	row.add_child(_fly_button)
+
+	_mode_picker.add_item("Realistic", FlightController.Mode.REALISTIC)
+	_mode_picker.add_item("SF", FlightController.Mode.SF)
+	_mode_picker.select(_mode_picker.get_item_index(FlightController.Mode.SF))
+	_mode_picker.focus_mode = Control.FOCUS_NONE
+	row.add_child(_mode_picker)
+
+	_look_back_button.text = "Look Back"
+	_look_back_button.toggle_mode = true
+	_look_back_button.disabled = true  # Only available during a Realistic flight.
+	_look_back_button.focus_mode = Control.FOCUS_NONE
+	_look_back_button.toggled.connect(look_back_toggled.emit)
+	row.add_child(_look_back_button)
+	row.add_child(VSeparator.new())
+
+	_add_overlay_toggle(row, _names_button, "Names", names_toggled)
+	_add_overlay_toggle(row, _constellations_button, "Constellations", constellations_toggled)
+	_add_overlay_toggle(row, _sol_button, "Sol", sol_shape_toggled)
+	row.add_child(VSeparator.new())
+
+	var brightness_label := Label.new()
+	brightness_label.text = "Brightness"
+	row.add_child(brightness_label)
+	_brightness_slider.min_value = 0.0
+	_brightness_slider.max_value = 2.0
+	_brightness_slider.step = 0.05
+	_brightness_slider.value = 1.0
+	_brightness_slider.custom_minimum_size.x = 160.0
+	_brightness_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_brightness_slider.focus_mode = Control.FOCUS_NONE
+	_brightness_slider.value_changed.connect(brightness_changed.emit)
+	row.add_child(_brightness_slider)
 	add_child(bar)
 
 
-func _on_help_toggled(showing: bool) -> void:
-	_kill_fade()
-	_fade_tween = create_tween()
-	_fade_tween.tween_property(_help_label, "modulate:a", 1.0 if showing else 0.0, 0.25)
+## Adds a toggle button that starts on and reports each change through `changed`.
+func _add_overlay_toggle(row: HBoxContainer, button: Button, title: String, changed: Signal) -> void:
+	button.text = title
+	button.toggle_mode = true
+	button.button_pressed = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggled.connect(changed.emit)
+	row.add_child(button)
 
 
-## Fades the help out after it has been up for a while, and releases the Help button.
-func _fade_help_after_delay() -> void:
-	_kill_fade()
-	_help_label.modulate.a = 1.0
-	_fade_tween = create_tween()
-	_fade_tween.tween_interval(HELP_VISIBLE_SECONDS)
-	_fade_tween.tween_property(_help_label, "modulate:a", 0.0, HELP_FADE_SECONDS)
-	_fade_tween.tween_callback(_help_button.set_pressed_no_signal.bind(false))
+## Resets the Fly button and unlocks the mode picker once a flight has come to rest.
+func show_flight_finished() -> void:
+	_fly_button.set_pressed_no_signal(false)
+	_fly_button.text = "Fly"
+	_mode_picker.disabled = false
+	_look_back_button.set_pressed_no_signal(false)
+	_look_back_button.disabled = true
 
 
-func _kill_fade() -> void:
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.kill()
+func _on_fly_toggled(flying: bool) -> void:
+	_fly_button.text = "Stop" if flying else "Fly"
+	_mode_picker.disabled = true  # Stays locked until the flight has fully stopped.
+	_look_back_button.disabled = not flying or _mode_picker.get_selected_id() != FlightController.Mode.REALISTIC
+	fly_toggled.emit(flying, _mode_picker.get_selected_id())

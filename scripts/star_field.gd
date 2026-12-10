@@ -12,12 +12,13 @@ func _init() -> void:
 	material_override = _material
 
 
-## Builds the point mesh from the catalogue. Absolute magnitude travels in UV.x.
+## Builds the point mesh from the catalog. Absolute magnitude travels in UV.x and
+## temperature (kelvin) in UV.y.
 func build(catalog: StarCatalog) -> void:
 	var magnitudes := PackedVector2Array()
 	magnitudes.resize(catalog.count)
 	for index in catalog.count:
-		magnitudes[index] = Vector2(catalog.absolute_magnitudes[index], 0.0)
+		magnitudes[index] = Vector2(catalog.absolute_magnitudes[index], catalog.temperatures[index])
 
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -37,3 +38,15 @@ func build(catalog: StarCatalog) -> void:
 func set_view(limiting_magnitude: float, focus_distance: float) -> void:
 	_material.set_shader_parameter("limiting_magnitude", limiting_magnitude)
 	_material.set_shader_parameter("focus_distance", focus_distance)
+
+
+## Sets the camera's speed as a fraction of the speed of light (0 turns relativity off).
+## `heading` is the direction of travel in the camera's own space (straight ahead is -Z).
+func set_beta(value: float, heading: Vector3 = Vector3.FORWARD) -> void:
+	_material.set_shader_parameter("beta", value)
+	_material.set_shader_parameter("heading", heading)
+
+
+## Sets the overall star brightness: 1 is normal, 0 hides the stars, 2 is twice as bright.
+func set_brightness(value: float) -> void:
+	_material.set_shader_parameter("star_brightness", value)

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="StarFlight"
-config/description="Fly around the HYG star catalogue (the Hipparcos-derived data behind Google's 100,000 Stars) in 3D."
+config/description="Fly around the HYG star catalog (the Hipparcos-derived data behind Google's 100,000 Stars) in 3D."
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -23,9 +23,11 @@ config/icon="res://Icons/StarFlightIcon.png"
 window/size/viewport_width=1280
 window/size/viewport_height=800
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)

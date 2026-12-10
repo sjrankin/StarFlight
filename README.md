@@ -6,6 +6,8 @@ December 2026
 A Godot 4.7 project that plots about 109,000 nearby stars in 3D, colored by B-V color
 index, with the view centered on Sol.
 
+I was inspired by a Google experiment from several years ago (https://stars.chromeexperiments.com/).
+
 ## Controls
 
 <img src="Images/StarFlightUI.png" alt="View of the StarFlight main window and UI." width="1000">

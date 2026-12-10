@@ -6,6 +6,8 @@ December 2026
 A Godot 4.7 project that plots about 109,000 nearby stars in 3D, colored by B-V color
 index, with the view centered on Sol.
 
+I was inspired by a Google experiment from several years ago (https://stars.chromeexperiments.com/).
+
 ## Controls
 
 <img src="Images/StarFlightUI.png" alt="View of the StarFlight main window and UI." width="1000">
@@ -24,6 +26,30 @@ index, with the view centered on Sol.
 - Constellations: toggles constellation lines (the patterns as seen from Sol, so they look
   distorted from anywhere else). Names and lines are hidden during Realistic flight.
 - Brightness slider: overall star brightness
+
+## Star Names and Constellations
+
+StarFlight can display star names (for those stars in the catalog with names) and the constellations. 
+
+https://github.com/user-attachments/assets/a9be5c80-d1b5-4842-9e92-66f052a0f582
+
+Of interest is constellations are based on the sky seen from the Earth. So, when the camera moves through the stars, the constellation lines will be heavily distorted.
+
+## StarFlight
+
+StarFlight supports two types of flying through the stars, Realistic and Science Fiction.
+
+### Realistic
+
+This mode follows the laws of relativity and shifts the colors of stars ahead of the camera towards the blue end of the spectrum. Stars behind the camera are red-shifted. In realistic mode, the speed of the camera is set of 0.995c. Relatively makes the velocity seem faster relative to the Earth.
+
+https://github.com/user-attachments/assets/616b7be0-15b3-4adf-a0f9-4990e55ef314
+
+### Science Fiction
+
+Science Fiction mode allows the camera to appear to ignore relativity and the speed of light and zooms around the stars at fictional velocities, just as you'd see in a science fiction movie.
+
+https://github.com/user-attachments/assets/42386902-3a00-441c-ad63-ec3f875adaae
 
 ## Star data
 

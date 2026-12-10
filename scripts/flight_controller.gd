@@ -22,8 +22,13 @@ const SF_SPEED := 12.0  ## Parsecs per second of screen time.
 const REALISTIC_SPEED := 10.0  ## Parsecs per second of screen time (a time-lapse of 0.995 c).
 const MAX_BETA := 0.995  ## Realistic speed as a fraction of the speed of light.
 const SF_FIELD_OF_VIEW := 85.0
-## When the flight ends, the orbit center is placed this many parsecs ahead of the camera.
+## When the flight ends, the orbit center is placed ahead of the camera: at least
+## LOOK_AHEAD parsecs, and farther out when the camera is far from Sol. Dragging moves the
+## stars at the orbit distance, so a pivot only 10 pc away would barely move the distant
+## stars that fill the view out there.
 const LOOK_AHEAD := 10.0
+## Fraction of the camera's distance from Sol used as the orbit distance after a flight.
+const LOOK_AHEAD_FRACTION := 0.5
 ## Seconds the camera takes to turn around to look behind, or back to the front.
 const TURN_AROUND_SECONDS := 2.0
 
@@ -140,5 +145,5 @@ func _finish() -> void:
 	_turn_around = 0.0
 	stars.set_beta(0.0)
 	rig.camera.fov = _normal_field_of_view
-	rig.leave_free_flight(LOOK_AHEAD)
+	rig.leave_free_flight(maxf(LOOK_AHEAD, rig.position.length() * LOOK_AHEAD_FRACTION))
 	finished.emit()

@@ -21,7 +21,8 @@ var absolute_magnitudes := PackedFloat32Array()
 var temperatures := PackedFloat32Array()  ## Kelvin; used to Doppler-shift colors.
 ## Star index for each Hipparcos (HIP) number, for stars that have one.
 var index_by_hip := {}
-## Indices of stars with a common name (Sol excluded), and the matching names.
+## Indices of stars with a name to show (Sol excluded), and the matching names. A name is
+## the common name or, for unnamed stars on constellation lines, a designation.
 var named_indices := PackedInt32Array()
 var names := PackedStringArray()
 ## Radius in parsecs around Sol that contains nearly all of the stars.
@@ -64,8 +65,10 @@ func _parse(path: String) -> void:
 	var z_col: int = columns["z"]
 	var hip_col: int = columns.get("hip", -1)
 	var name_col: int = columns.get("proper", -1)
+	var designation_col: int = columns.get("designation", -1)
 	var needed := maxi(maxi(dist_col, absmag_col), maxi(maxi(ci_col, x_col), maxi(y_col, z_col)))
 	needed = maxi(needed, maxi(hip_col, name_col))
+	needed = maxi(needed, designation_col)
 
 	# Colors depend only on the index, so cache by quantized value (about 0.01 steps).
 	var color_cache := {}
@@ -86,9 +89,16 @@ func _parse(path: String) -> void:
 		var star_index := positions.size() - 1
 		if hip_col >= 0 and not row[hip_col].is_empty():
 			index_by_hip[row[hip_col].to_int()] = star_index
-		if name_col >= 0 and not row[name_col].is_empty() and row[name_col] != "Sol":
+		var star_name := ""
+		if name_col >= 0 and row[name_col] != "Sol":
+			star_name = row[name_col]
+		# Unnamed stars at the ends or joints of constellation lines carry a technical
+		# designation (Bayer, Flamsteed, HD or HIP) so the lines can be read by name.
+		if star_name.is_empty() and designation_col >= 0:
+			star_name = row[designation_col]
+		if not star_name.is_empty():
 			named_indices.append(star_index)
-			names.append(row[name_col])
+			names.append(star_name)
 
 		var color_index: float = StarColor.DEFAULT_COLOR_INDEX
 		if not row[ci_col].is_empty():

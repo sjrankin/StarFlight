@@ -60,6 +60,7 @@ func _ready() -> void:
 		_star_count = catalog.count
 		_constellations.build(catalog)
 		_labels.build(catalog)
+		_labels.pin(_constellations.star_indices)
 		_flight.domain_radius = catalog.domain_radius
 	else:
 		push_error(catalog.load_error)

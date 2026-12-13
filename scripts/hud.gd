@@ -6,8 +6,9 @@ extends CanvasLayer
 signal fly_toggled(enabled: bool, mode: int)
 ## Emitted when the Look Back button is toggled (Realistic flight only).
 signal look_back_toggled(enabled: bool)
-## Emitted when the Names or Constellations toggle changes.
-signal names_toggled(visible: bool)
+## Emitted when the Names choice changes; `mode` is a StarLabels.Mode.
+signal names_mode_changed(mode: int)
+## Emitted when the Constellations toggle changes.
 signal constellations_toggled(visible: bool)
 ## Emitted when the Sol toggle (Sol's geodesic sphere) changes.
 signal sol_shape_toggled(visible: bool)
@@ -18,7 +19,7 @@ var _status_label := Label.new()
 var _fly_button := Button.new()
 var _mode_picker := OptionButton.new()
 var _look_back_button := Button.new()
-var _names_button := Button.new()
+var _names_picker := OptionButton.new()
 var _constellations_button := Button.new()
 var _sol_button := Button.new()
 var _brightness_slider := HSlider.new()
@@ -30,8 +31,8 @@ func _ready() -> void:
 
 
 ## Shows saved choices on the controls without emitting their change signals.
-func apply_settings(names_on: bool, constellations_on: bool, sol_shape_on: bool, brightness: float) -> void:
-	_names_button.set_pressed_no_signal(names_on)
+func apply_settings(names_mode: int, constellations_on: bool, sol_shape_on: bool, brightness: float) -> void:
+	_names_picker.select(_names_picker.get_item_index(names_mode))
 	_constellations_button.set_pressed_no_signal(constellations_on)
 	_sol_button.set_pressed_no_signal(sol_shape_on)
 	_brightness_slider.set_value_no_signal(brightness)
@@ -86,7 +87,13 @@ func _build_tool_bar() -> void:
 	row.add_child(_look_back_button)
 	row.add_child(VSeparator.new())
 
-	_add_overlay_toggle(row, _names_button, "Names", names_toggled)
+	_names_picker.add_item("All Names", StarLabels.Mode.ALL)
+	_names_picker.add_item("100 Brightest", StarLabels.Mode.BRIGHTEST)
+	_names_picker.add_item("No Names", StarLabels.Mode.NONE)
+	_names_picker.focus_mode = Control.FOCUS_NONE
+	_names_picker.item_selected.connect(
+		func(index: int) -> void: names_mode_changed.emit(_names_picker.get_item_id(index)))
+	row.add_child(_names_picker)
 	_add_overlay_toggle(row, _constellations_button, "Constellations", constellations_toggled)
 	_add_overlay_toggle(row, _sol_button, "Sol", sol_shape_toggled)
 	row.add_child(VSeparator.new())

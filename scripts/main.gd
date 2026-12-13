@@ -12,7 +12,7 @@ var _flight := FlightController.new()
 var _labels := StarLabels.new()
 var _constellations := ConstellationLines.new()
 var _settings := ViewSettings.load_saved()
-var _names_on := _settings.names_on
+var _names_mode := _settings.names_mode
 var _constellations_on := _settings.constellations_on
 var _sol_shape_on := _settings.sol_shape_on
 var _sol_shape: MeshInstance3D
@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(_labels)
 	add_child(_rig)
 	add_child(_hud)
-	_hud.apply_settings(_names_on, _constellations_on, _sol_shape_on, _brightness)
+	_hud.apply_settings(_names_mode, _constellations_on, _sol_shape_on, _brightness)
 	_stars.set_brightness(_brightness)
 	add_child(_make_sol_marker())
 
@@ -35,8 +35,8 @@ func _ready() -> void:
 	add_child(_flight)
 	_hud.fly_toggled.connect(_on_fly_toggled)
 	_hud.look_back_toggled.connect(_flight.set_looking_back)
-	_hud.names_toggled.connect(func(on: bool) -> void:
-		_names_on = on
+	_hud.names_mode_changed.connect(func(mode: int) -> void:
+		_names_mode = mode as StarLabels.Mode
 		_save_settings()
 		_on_view_changed())
 	_hud.constellations_toggled.connect(func(on: bool) -> void:
@@ -83,7 +83,7 @@ func _ready() -> void:
 
 
 func _save_settings() -> void:
-	_settings.names_on = _names_on
+	_settings.names_mode = _names_mode
 	_settings.constellations_on = _constellations_on
 	_settings.sol_shape_on = _sol_shape_on
 	_settings.brightness = _brightness
@@ -98,7 +98,8 @@ func _on_view_changed() -> void:
 
 	# Labels and lines are not relativistically distorted, so hide them in Realistic flight.
 	var relativistic := _flight.is_active and _flight.mode == FlightController.Mode.REALISTIC
-	_labels.visible = _names_on and not relativistic
+	_labels.visible = _names_mode != StarLabels.Mode.NONE and not relativistic
+	_labels.mode = _names_mode
 	_constellations.visible = _constellations_on and not relativistic
 	if _labels.visible:
 		_labels.refresh(_rig.camera.global_position, limit + (_brightness - 1.0) * 3.0)

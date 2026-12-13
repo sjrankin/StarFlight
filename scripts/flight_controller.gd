@@ -17,7 +17,7 @@ enum Mode { REALISTIC, SF }
 signal finished
 
 const START_SECONDS := 3.0
-const STOP_SECONDS := 5.0
+const STOP_SECONDS := 1.5
 const SF_SPEED := 12.0  ## Parsecs per second of screen time.
 const REALISTIC_SPEED := 10.0  ## Parsecs per second of screen time (a time-lapse of 0.995 c).
 const MAX_BETA := 0.995  ## Realistic speed as a fraction of the speed of light.

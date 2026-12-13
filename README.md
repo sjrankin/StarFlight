@@ -20,9 +20,10 @@ I was inspired by a Google experiment from several years ago (https://stars.chro
 - Home, H or double-click: fly back to Sol (1.5 s)
 - Fly button: SF (fast fly-through) or Realistic (near light speed, with relativistic
   aberration, Doppler shift and beaming) along a random route that stays inside the volume
-  the stars occupy; Stop slows over 5 seconds
-- Names: toggles name labels for stars that have a common name, plus every star a constellation
-  line touches (named by Bayer or Flamsteed designation, or HD/HIP number)
+  the stars occupy; Stop slows over 1.5 seconds
+- Names: chooses All Names (stars that have a common name, plus every star a constellation
+  line touches, named by Bayer or Flamsteed designation or HD/HIP number), 100 Brightest
+  (the 100 brightest named stars as seen from Sol), or No Names
 - Constellations: toggles constellation lines (the patterns as seen from Sol, so they look
   distorted from anywhere else). Names and lines are hidden during Realistic flight.
 - Brightness slider: overall star brightness
